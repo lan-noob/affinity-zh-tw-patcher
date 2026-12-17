@@ -31,6 +31,19 @@ class TestAffinityPatcher(unittest.TestCase):
         self.assertEqual(self.translator.translate("Artboard"), "工作區域")
         self.assertEqual(self.translator.translate("Expand Stroke"), "外框筆畫")
 
+    def test_key_overrides_and_help_wording(self) -> None:
+        self.assertEqual(
+            self.translator.translate("返回", key="MoveToBackCommand.Text"),
+            "移至最後",
+        )
+        self.assertEqual(
+            self.translator.translate("返回", key="Move to Back"),
+            "移至最後",
+        )
+        self.assertEqual(self.translator.translate("返回"), "返回")
+        self.assertEqual(self.translator.translate("帮助"), "說明")
+        self.assertEqual(self.translator.translate("帮助改进产品"), "幫助改進產品")
+
     def test_macos_and_json_patch_and_restore(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

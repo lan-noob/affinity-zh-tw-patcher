@@ -16,7 +16,7 @@ DiffEntry = Tuple[str, str, str]  # (file_path, original, translated)
 
 # Matches standard Apple .strings key-value pairs: "key" = "value";
 _STRINGS_LINE_RE = re.compile(
-    r'^(\s*"(?:\\.|[^"\\])*"\s*=\s*")((?:\\.|[^"\\])*)("\s*;.*)$'
+    r'^(\s*"((?:\\.|[^"\\])*)"\s*=\s*")((?:\\.|[^"\\])*)("\s*;.*)$'
 )
 
 
@@ -25,9 +25,10 @@ def _translate_obj(
     translator: AffinityTranslator,
     file_label: str,
     diffs: List[DiffEntry],
+    key: str | None = None,
 ) -> Any:
     if isinstance(obj, str):
-        new_val = translator.translate(obj)
+        new_val = translator.translate(obj, key=key)
         if new_val != obj:
             diffs.append((file_label, obj, new_val))
         return new_val
@@ -35,7 +36,10 @@ def _translate_obj(
         return [_translate_obj(item, translator, file_label, diffs) for item in obj]
     if isinstance(obj, dict):
         return {
-            k: _translate_obj(v, translator, file_label, diffs) for k, v in obj.items()
+            k: _translate_obj(
+                v, translator, file_label, diffs, key=k if isinstance(k, str) else None
+            )
+            for k, v in obj.items()
         }
     return obj
 
@@ -96,8 +100,8 @@ def patch_strings_file(
     for line in text.splitlines(keepends=True):
         m = _STRINGS_LINE_RE.match(line.rstrip("\r\n"))
         if m:
-            prefix, val, suffix = m.groups()
-            new_val = translator.translate(val)
+            prefix, raw_key, val, suffix = m.groups()
+            new_val = translator.translate(val, key=raw_key)
             if new_val != val:
                 diffs.append((str(path), val, new_val))
             ending = "\r\n" if line.endswith("\r\n") else ("\n" if line.endswith("\n") else "")
@@ -184,7 +188,8 @@ def patch_resx_file(
         val_el = data_el.find("value")
         if val_el is not None and val_el.text:
             old_val = val_el.text
-            new_val = translator.translate(old_val)
+            res_key = data_el.attrib.get("name")
+            new_val = translator.translate(old_val, key=res_key)
             if new_val != old_val:
                 diffs.append((str(path), old_val, new_val))
                 val_el.text = new_val

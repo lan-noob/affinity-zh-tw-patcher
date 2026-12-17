@@ -4,7 +4,18 @@
     "version": "1.0.0",
     "note": "按優先順序套用：先執行 exact_overrides（完全匹配），再執行 phrase_replacements（長詞優先取代），最後由 OpenCC s2twp 補足其餘簡轉繁。"
   },
+  "key_overrides": {
+    "MoveToBackCommand.Text": "移至最後",
+    "MoveToFrontCommand.Text": "移至最前",
+    "Move to Back": "移至最後",
+    "Move to Front": "移至最前"
+  },
   "exact_overrides": {
+    "帮助": "說明",
+    "帮助[_H]": "說明[_H]",
+    "帮助(&H)": "說明(&H)",
+    "视图帮助": "檢視說明",
+    "返回帮助主页": "返回說明主頁",
     "画板": "工作區域",
     "画板工具": "工作區域工具",
     "描边": "筆畫",
@@ -201,7 +212,6 @@
     "预览": "預視",
     "视图": "檢視",
     "窗口": "視窗",
-    "帮助": "說明",
     "文件": "檔案",
     "编辑": "編輯",
     "选择": "選取",

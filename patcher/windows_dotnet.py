@@ -69,7 +69,7 @@ def patch_resources_dll(
         data = json.loads(extracted_json.read_text(encoding="utf-8"))
         for res_name, entries in data.items():
             for key, old_val in list(entries.items()):
-                new_val = translator.translate(old_val)
+                new_val = translator.translate(old_val, key=key)
                 if new_val != old_val:
                     diffs.append((f"{dll_path}::{res_name}::{key}", old_val, new_val))
                     entries[key] = new_val

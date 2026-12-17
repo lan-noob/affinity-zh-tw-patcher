@@ -5,6 +5,12 @@
 - **預設繁簡並存（`add` 模式）**：自動依作業系統新增獨立的繁體中文選項（Windows 為 `zh-TW`「中文(台灣)」，macOS 為 `zh-Hant`），保留原本的簡體中文，兩者可隨時於設定選單自由切換。亦支援 `--mode overwrite` 覆蓋模式。
 - **不夾帶官方二進位檔案**：本專案僅包含補丁程式與台灣設計術語詞庫，安全合規。
 
+> ### English Overview & Disclaimer (For Official Canva / Affinity Review)
+> **Affinity Traditional Chinese (zh-TW / zh-Hant) Localization Patcher** is an unofficial, open-source (MIT License) community tool that adds Traditional Chinese UI support—aligned with Taiwanese graphic design terminology—to Affinity on Windows and macOS.
+> - **Zero Proprietary Files Included**: This repository contains **zero** Affinity/Canva binaries, DLLs, or original resource files. All localized resources are generated locally on the user's machine from their own legitimate installation.
+> - **Non-Affiliation**: This is an independent community effort and is not affiliated with, endorsed by, or sponsored by Canva or Serif (Europe) Ltd.
+> - **Open Glossary Contribution**: Canva / Affinity's official localization team is warmly welcome to reference or adopt our curated Taiwanese design glossary ([glossary/ai_zh_tw.json](glossary/ai_zh_tw.json)) under the MIT License for future native zh-TW support.
+
 ---
 
 ## 一、給一般設計師（免安裝 Python / .NET 的獨立執行檔）
@@ -19,15 +25,17 @@
 
 > **還原方式**：若想移除補丁，在 PowerShell 執行 `.\Affinity-zh-TW-Patcher-win-x64.exe --restore`。
 
-### macOS（需官網 DMG 安裝版，實驗性支援）
+### macOS（需官網 DMG 安裝版）
 1. 下載 `Affinity-zh-Hant-Patcher-macos.zip` 並解壓縮。
-2. 開啟「終端機（Terminal）」，執行：
+2. 開啟「終端機（Terminal）」，切換至下載資料夾並移除 macOS Gatekeeper 隔離標記後執行（初次開啟若被系統擋下，亦可至「系統設定 > 隱私權與安全性」點擊「仍要打開」）：
    ```bash
-   chmod +x Affinity-zh-Hant-Patcher-macos
+   cd ~/Downloads
+   sudo xattr -dr com.apple.quarantine ./Affinity-zh-Hant-Patcher-macos
+   chmod +x ./Affinity-zh-Hant-Patcher-macos
    sudo ./Affinity-zh-Hant-Patcher-macos
    ```
    *(程式會自動新增 `zh-Hant.lproj`、更新 `.loctable` 並執行 ad-hoc 簽章 `codesign --force --deep --sign -`。)*
-3. 重新啟動 Affinity，於語言設定切換為 **繁體中文**（或依系統語言自動套用）。
+3. 重新啟動 Affinity，於語言設定切換為 **中文（繁體）**（或依系統語言自動套用）。
 
 ---
 
@@ -76,8 +84,12 @@ python patch.py --restore
 | :--- | :---: | :--- |
 | **Windows — 官網 EXE / MSI 版** | ✅ **已實機驗證** | 已於 Affinity 3.3.3.5004 驗證通過，可新增「中文(台灣)」語系。 |
 | **Windows — Microsoft Store / MSIX 版** | ❌ 不支援 | 受 Windows 數位簽章與 `WindowsApps` 完整性保護，請改裝官網 EXE / MSI 版。 |
-| **macOS — 官網 DMG 版** | 🧪 **實驗性支援** | 已依 macOS `.lproj` / `.loctable` / `Info.plist` 規範實作並支援重簽，但**尚未於 macOS 實機測試**（歡迎 macOS 使用者回報測試結果）；部分編譯於 `.nib` 內的字串可能仍維持原文。 |
+| **macOS — 官網 DMG 版** | ✅ **已獲社群實機驗證** | 已由 macOS 用戶實機測試通過，可顯示「中文（繁體）」與正確字體設計功能；初次執行需移除 Gatekeeper 隔離標記。 |
 | **macOS — Mac App Store 版** | ❌ 不建議 | 受沙盒與 App Store 收據驗證限制，重簽後可能無法啟動或登入異常。 |
+
+> **已知限制：內建「說明 (Help)」顯示 `找不到 (404)`**
+> - 在預設的 `add` 模式下，Affinity 內建說明視窗會帶著 `zh-TW` / `zh-Hant` 代碼連線至官方說明伺服器，因官方尚未提供繁中說明頁而回傳 **404**（不影響任何繪圖、排版與轉存功能）。
+> - 若確實需要於軟體內正常開啟官方說明頁（簡中版），可改用覆蓋模式執行：`--mode overwrite`。
 
 ---
 

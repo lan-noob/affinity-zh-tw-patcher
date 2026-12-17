@@ -38,6 +38,7 @@ class AffinityTranslator:
         self.glossary_path = glossary_path or (base_dir / "ai_zh_tw.json")
         self.en_glossary_path = en_glossary_path or (base_dir / "en_to_zh_tw.json")
 
+        self.key_overrides: Dict[str, str] = {}
         self.exact_overrides: Dict[str, str] = {}
         self.phrase_replacements: List[Tuple[str, str]] = []
         self.en_overrides: Dict[str, str] = {}
@@ -55,6 +56,7 @@ class AffinityTranslator:
     def _load_glossaries(self) -> None:
         if self.glossary_path.exists():
             data = json.loads(self.glossary_path.read_text(encoding="utf-8"))
+            self.key_overrides = data.get("key_overrides", {})
             self.exact_overrides = data.get("exact_overrides", {})
             phrases = data.get("phrase_replacements", {})
             # Longest phrase first to prevent partial shadowing (e.g. 剪贴蒙版 before 蒙版)
@@ -66,7 +68,7 @@ class AffinityTranslator:
             en_data = json.loads(self.en_glossary_path.read_text(encoding="utf-8"))
             self.en_overrides = en_data.get("exact_overrides", {})
 
-    def translate(self, text: str) -> str:
+    def translate(self, text: str, key: Optional[str] = None) -> str:
         """Translate a single UI string while preserving placeholders and mnemonics."""
         if not text or not text.strip():
             return text
@@ -75,6 +77,10 @@ class AffinityTranslator:
         leading = text[: len(text) - len(text.lstrip())]
         trailing = text[len(text.rstrip()) :]
         core = text.strip()
+
+        # 0. Key-specific override (e.g., MoveToBackCommand.Text)
+        if key and key in self.key_overrides:
+            return f"{leading}{self.key_overrides[key]}{trailing}"
 
         # 1. Exact match on Simplified Chinese overrides
         if core in self.exact_overrides:
